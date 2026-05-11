@@ -1,0 +1,63 @@
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;900&display=swap");
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    border-color: #121212;
+  }
+
+  body {
+    background-color: #F0F0F0;
+    font-family: "Outfit", sans-serif;
+  }
+
+  ::selection {
+    background-color: #F0C020;
+    color: #121212;
+  }
+}
+
+@layer components {
+  .btn-bauhaus {
+    @apply relative uppercase font-bold tracking-wider
+           border-2 sm:border-4 border-bauhaus-black
+           transition-all duration-200 ease-out cursor-pointer;
+  }
+
+  .btn-bauhaus:active {
+    transform: translate(2px, 2px);
+    box-shadow: none !important;
+  }
+
+  .btn-primary {
+    @apply btn-bauhaus bg-bauhaus-red text-bauhaus-white shadow-[4px_4px_0px_0px_#121212];
+  }
+
+  .btn-secondary {
+    @apply btn-bauhaus bg-bauhaus-blue text-bauhaus-white shadow-[4px_4px_0px_0px_#121212];
+  }
+
+  .btn-yellow {
+    @apply btn-bauhaus bg-bauhaus-yellow text-bauhaus-black shadow-[4px_4px_0px_0px_#121212];
+  }
+
+  .btn-outline {
+    @apply btn-bauhaus bg-bauhaus-white text-bauhaus-black shadow-[4px_4px_0px_0px_#121212];
+  }
+
+  .card-bauhaus {
+    @apply bg-bauhaus-white border-2 sm:border-4 border-bauhaus-black
+           shadow-[8px_8px_0px_0px_#121212] transition-all duration-200;
+  }
+
+  .card-bauhaus:hover {
+    transform: translateY(-2px);
+  }
+
+  .dot-grid {
+    background-image: radial-gradient(circle, #121212 2px, transparent 2px);
+    background-size: 20px 20px;
+  }
+}
