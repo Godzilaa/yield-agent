@@ -9,6 +9,7 @@ import portfolioRoutes from './routes/portfolio.js';
 import withdrawRoutes from './routes/withdraw.js';
 import agentRoutes from './routes/agent.js';
 import hermesRoutes from './routes/hermes.js';
+import liveRoutes from './routes/live.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -31,6 +32,7 @@ app.use('/api/portfolio', portfolioRoutes);
 app.use('/api/withdraw', withdrawRoutes);
 app.use('/api/agent', agentRoutes);
 app.use('/api/hermes', hermesRoutes);
+app.use('/api/live', liveRoutes);
 
 app.get('/health', (_, res) => res.json({ status: 'ok', timestamp: Date.now() }));
 

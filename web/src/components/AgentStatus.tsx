@@ -4,9 +4,10 @@ interface AgentStatusProps {
   trading: boolean;
   wallet: string;
   strategy: string;
+  connected?: boolean;
 }
 
-export function AgentStatus({ trading, wallet, strategy }: AgentStatusProps) {
+export function AgentStatus({ trading, wallet, strategy, connected }: AgentStatusProps) {
   return (
     <div className="relative">
       <div className="absolute inset-0 dot-grid opacity-5" />
@@ -16,15 +17,15 @@ export function AgentStatus({ trading, wallet, strategy }: AgentStatusProps) {
           <div className="flex items-center gap-4">
             <div
               className={`w-6 h-6 rounded-full border-2 border-bauhaus-black ${
-                trading ? "bg-bauhaus-blue animate-pulse" : "bg-bauhaus-red"
+                connected ? "bg-green-500 animate-pulse" : trading ? "bg-bauhaus-blue" : "bg-bauhaus-red"
               }`}
             />
             <div>
               <p className="font-black text-lg text-bauhaus-black uppercase tracking-tight">
-                Agent {trading ? "Trading" : "Paused"}
+                Agent {connected ? "Online" : trading ? "Trading" : "Offline"}
               </p>
               <p className="text-xs font-bold text-bauhaus-black/60">
-                Wallet: {wallet} · {strategy.toUpperCase()}
+                Wallet: {wallet} · {strategy.toUpperCase()} · {connected ? "Connected" : "Disconnected"}
               </p>
             </div>
           </div>
@@ -42,7 +43,7 @@ export function AgentStatus({ trading, wallet, strategy }: AgentStatusProps) {
               <div className="w-full h-2 bg-bauhaus-black/20 border border-bauhaus-black relative">
                 <div
                   className="h-full bg-bauhaus-blue"
-                  style={{ width: `${Math.random() * 100}%` }}
+                  style={{ width: connected ? "50%" : "10%" }}
                 />
               </div>
               <p className="text-[10px] font-black uppercase text-bauhaus-black/60 mt-1">

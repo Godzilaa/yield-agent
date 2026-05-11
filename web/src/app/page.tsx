@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { AgentStatus } from "@/components/AgentStatus";
 import { PortfolioCard } from "@/components/PortfolioCard";
 import { YieldCard } from "@/components/YieldCard";
@@ -10,50 +10,105 @@ import { ControlPanel } from "@/components/ControlPanel";
 import { GeometricHero } from "@/components/GeometricHero";
 import { TechStackBanner } from "@/components/TechStackBanner";
 import { WalletConnect } from "@/components/WalletConnect";
-import { getStoredApiKey, api } from "@/lib/api";
+import { getStoredApiKey } from "@/lib/api";
 
-const MOCK_DATA = {
-  sol: 2.4821,
-  usdc: 1240.5,
-  usdcPlus: 8920.3,
-  totalValue: 10160.8,
-  dailyYield: 1.23,
-  annualizedYield: 5.05,
-  positions: [
-    {
-      market: "SOL",
-      direction: "long" as const,
-      size: 1.5,
-      entryPrice: 178.42,
-      currentPrice: 182.15,
-      unrealizedPnL: 5.6,
-      leverage: 3,
-    },
-  ],
-  strategy: "shark",
-  trading: true,
-  lastUpdate: new Date().toLocaleTimeString(),
-  agentWallet: "7xK3...2mN9",
-  solPrice: 182.15,
-  fundingRate: -0.0023,
-  openInterest: 124500000,
-  longPct: 52.3,
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+
+interface DashboardData {
+  sol: number;
+  usdc: number;
+  usdcPlus: number;
+  totalValue: number;
+  dailyYield: number;
+  annualizedYield: number;
+  positions: Array<{
+    market: string;
+    direction: 'long' | 'short';
+    size: number;
+    entryPrice: number;
+    currentPrice: number;
+    unrealizedPnL: number;
+    leverage: number;
+  }>;
+  strategy: string;
+  trading: boolean;
+  lastUpdate: string;
+  agentWallet: string;
+  solPrice: number;
+  fundingRate: number;
+  openInterest: number;
+  longPct: number;
+  connected: boolean;
+}
+
+const DEFAULT_DATA: DashboardData = {
+  sol: 0,
+  usdc: 0,
+  usdcPlus: 0,
+  totalValue: 0,
+  dailyYield: 0,
+  annualizedYield: 0,
+  positions: [],
+  strategy: 'wolf',
+  trading: false,
+  lastUpdate: '',
+  agentWallet: '',
+  solPrice: 0,
+  fundingRate: 0,
+  openInterest: 0,
+  longPct: 50,
+  connected: false,
 };
 
 export default function Home() {
-  const [data, setData] = useState(MOCK_DATA);
-  const apiKey = typeof window !== 'undefined' ? getStoredApiKey() : null;
-  const apy = (data.dailyYield / data.totalValue) * 365 * 100;
+  const [data, setData] = useState<DashboardData>(DEFAULT_DATA);
+  const [loading, setLoading] = useState(true);
 
-  async function fetchPortfolio() {
-    if (!apiKey) return;
+  useEffect(() => {
+    fetchData();
+    const interval = setInterval(fetchData, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  async function fetchData() {
     try {
-      const portfolio = await api.portfolio.get(apiKey);
-      console.log('Portfolio:', portfolio);
+      const apiKey = getStoredApiKey();
+      
+      const [portfolioRes, marketRes] = await Promise.all([
+        apiKey ? fetch(`${API_BASE}/api/portfolio`, {
+          headers: { 'Authorization': `Bearer ${apiKey}` }
+        }).then(r => r.json()).catch(() => null) : null,
+        fetch(`${API_BASE}/api/live/market`).then(r => r.json()).catch(() => null)
+      ]);
+
+      const portfolio = portfolioRes || { totalValue: 0, usdcBalance: 0, usdcPlusBalance: 0, openPositions: [] };
+
+      setData({
+        sol: 0,
+        usdc: portfolio.usdcBalance || 0,
+        usdcPlus: portfolio.usdcPlusBalance || 0,
+        totalValue: portfolio.totalValue || 0,
+        dailyYield: 0,
+        annualizedYield: 0,
+        positions: portfolio.openPositions || [],
+        strategy: 'wolf',
+        trading: marketRes?.connected || false,
+        lastUpdate: new Date().toLocaleTimeString(),
+        agentWallet: apiKey ? '7yneNV...LKA' : '',
+        solPrice: 0,
+        fundingRate: 0,
+        openInterest: 0,
+        longPct: 50,
+        connected: marketRes?.connected || false,
+      });
     } catch (err) {
-      console.error('Failed to fetch portfolio:', err);
+      console.error('Failed to fetch data:', err);
+    } finally {
+      setLoading(false);
     }
   }
+
+  const apy = data.totalValue > 0 ? (data.dailyYield / data.totalValue) * 365 * 100 : 0;
 
   return (
     <div className="min-h-screen bg-bauhaus-canvas">
@@ -61,41 +116,54 @@ export default function Home() {
         <WalletConnect />
       </div>
 
-      <GeometricHero strategy={data.strategy} solPrice={data.solPrice} />
-
-      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 pb-24">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6">
-          <PortfolioCard
-            totalValue={data.totalValue}
-            solBalance={data.sol}
-            usdcBalance={data.usdc}
-            lastUpdate={data.lastUpdate}
-          />
-          <YieldCard
-            usdcPlusBalance={data.usdcPlus}
-            apy={apy}
-            dailyYield={data.dailyYield}
-          />
-          <StrategyCard
-            strategy={data.strategy}
-            fundingRate={data.fundingRate}
-            longPct={data.longPct}
-            solPrice={data.solPrice}
-          />
+      {loading ? (
+        <div className="flex items-center justify-center h-64">
+          <div className="text-white">Loading...</div>
         </div>
+      ) : (
+        <>
+          <GeometricHero 
+            strategy={data.strategy} 
+            solPrice={data.solPrice} 
+            connected={data.connected}
+          />
 
-        <PositionsCard positions={data.positions} />
+          <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 pb-24">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6">
+              <PortfolioCard
+                totalValue={data.totalValue}
+                solBalance={data.sol}
+                usdcBalance={data.usdc}
+                lastUpdate={data.lastUpdate}
+              />
+              <YieldCard
+                usdcPlusBalance={data.usdcPlus}
+                apy={apy}
+                dailyYield={data.dailyYield}
+              />
+              <StrategyCard
+                strategy={data.strategy}
+                fundingRate={data.fundingRate}
+                longPct={data.longPct}
+                solPrice={data.solPrice}
+              />
+            </div>
 
-        <AgentStatus
-          trading={data.trading}
-          wallet={data.agentWallet}
-          strategy={data.strategy}
-        />
+            <PositionsCard positions={data.positions} />
 
-        <ControlPanel />
+            <AgentStatus
+              trading={data.trading}
+              wallet={data.agentWallet}
+              strategy={data.strategy}
+              connected={data.connected}
+            />
 
-        <TechStackBanner />
-      </main>
+            <ControlPanel />
+
+            <TechStackBanner />
+          </main>
+        </>
+      )}
     </div>
   );
 }

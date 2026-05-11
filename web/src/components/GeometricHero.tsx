@@ -3,9 +3,10 @@
 interface GeometricHeroProps {
   strategy: string;
   solPrice: number;
+  connected?: boolean;
 }
 
-export function GeometricHero({ strategy, solPrice }: GeometricHeroProps) {
+export function GeometricHero({ strategy, solPrice, connected }: GeometricHeroProps) {
   return (
     <header className="relative bg-bauhaus-blue border-b-4 border-bauhaus-black overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16">
@@ -26,8 +27,8 @@ export function GeometricHero({ strategy, solPrice }: GeometricHeroProps) {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <span className="inline-flex items-center gap-2 px-3 py-1 bg-bauhaus-white text-bauhaus-black font-bold text-xs uppercase tracking-wider rounded-full border-2 border-bauhaus-black">
-                <span className="w-2 h-2 rounded-full bg-bauhaus-red animate-pulse" />
-                LIVE
+                <span className={`w-2 h-2 rounded-full ${connected ? 'bg-green-500 animate-pulse' : 'bg-bauhaus-red animate-pulse'}`} />
+                {connected ? 'LIVE' : 'OFFLINE'}
               </span>
               <span className="px-3 py-1 bg-bauhaus-yellow text-bauhaus-black font-bold text-xs uppercase tracking-wider rounded-full border-2 border-bauhaus-black">
                 {strategy.toUpperCase()}
