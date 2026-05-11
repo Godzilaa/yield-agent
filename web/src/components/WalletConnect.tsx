@@ -1,12 +1,12 @@
 "use client";
 
-import { useWallet, useConnection } from "@solana/wallet-adapter-react";
+import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { useState, useEffect } from "react";
-import { api, getStoredApiKey, storeApiKey } from "@/lib/api";
+import { getStoredApiKey } from "@/lib/api";
 
 export function WalletConnect() {
-  const { publicKey, signMessage, connected } = useWallet();
+  const { publicKey, connected } = useWallet();
   const [apiKey, setApiKey] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -17,36 +17,11 @@ export function WalletConnect() {
 
   useEffect(() => {
     if (connected && publicKey) {
-      authenticate();
+      setLoading(true);
+      setError(null);
+      setTimeout(() => setLoading(false), 500);
     }
   }, [connected, publicKey]);
-
-  async function authenticate() {
-    if (!publicKey) return;
-    setLoading(true);
-    setError(null);
-
-    try {
-      const walletAddress = publicKey.toBase58();
-      const { apiKey: key } = await api.auth.register(walletAddress);
-      storeApiKey(key);
-      setApiKey(key);
-    } catch (err: any) {
-      if (err.message === 'User already exists') {
-        try {
-          const { apiKey: key } = await api.auth.login(walletAddress);
-          storeApiKey(key);
-          setApiKey(key);
-        } catch (loginErr) {
-          setError('Login failed');
-        }
-      } else {
-        setError('Authentication failed');
-      }
-    } finally {
-      setLoading(false);
-    }
-  }
 
   return (
     <div className="flex items-center gap-4">

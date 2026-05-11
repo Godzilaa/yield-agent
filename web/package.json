@@ -19,7 +19,7 @@
     "@solana/wallet-adapter-react-ui": "^0.9.35",
     "@solana/wallet-adapter-wallets": "^0.19.32",
     "@solana/web3.js": "^1.98.4",
-    "@solana/wallet-standard-util": "^0.1.0"
+    "@solana/wallet-standard-util": "^1.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
