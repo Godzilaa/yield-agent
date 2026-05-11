@@ -112,17 +112,25 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-bauhaus-canvas">
-      <div className="flex justify-end p-4">
-        <WalletConnect />
-      </div>
+      <header className="sticky top-0 z-50 bg-bauhaus-blue/95 backdrop-blur-sm border-b-4 border-bauhaus-black">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center gap-2">
+              <div className="w-3 h-3 rounded-full bg-bauhaus-yellow border-2 border-bauhaus-black" />
+              <span className="font-black text-lg text-bauhaus-white uppercase tracking-tight">AutoYield</span>
+            </div>
+            <WalletConnect />
+          </div>
+        </div>
+      </header>
 
       {loading ? (
         <div className="flex items-center justify-center h-64">
-          <div className="text-white">Loading...</div>
+          <div className="text-bauhaus-black font-bold">Loading...</div>
         </div>
       ) : (
         <>
-          <GeometricHero 
+          <GeometricHero
             strategy={data.strategy} 
             solPrice={data.solPrice} 
             connected={data.connected}
