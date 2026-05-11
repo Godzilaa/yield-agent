@@ -1,8 +1,8 @@
 import "dotenv/config";
 import { Connection, Keypair } from "@solana/web3.js";
+import bs58 from "bs58";
 import { OODALoop } from "../lib/ooda-loop.js";
-import { validateConfig } from "./configs/settings.js";
-import { getLoopConfig } from "./configs/settings.js";
+import { validateConfig, getLoopConfig } from "../configs/settings.js";
 import { Telegraf } from "telegraf";
 import { handleCommand, parseCommand } from "../lib/telegram-commands.js";
 
@@ -13,7 +13,7 @@ async function main() {
   validateConfig();
 
   const wallet = Keypair.fromSecretKey(
-    Buffer.from(process.env.AGENT_WALLET_KEY!, "base64")
+    bs58.decode(process.env.AGENT_WALLET_KEY!)
   );
   console.log(`[WALLET] ${wallet.publicKey.toString()}`);
 

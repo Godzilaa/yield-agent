@@ -15,14 +15,12 @@ export async function getDriftClient(wallet: Keypair, rpcUrl: string) {
   const driftPublicKey = sdkConfig.DRIFT_PROGRAM_ID;
 
   const { DriftClient } = await import('@drift-labs/sdk');
-  const { BulkAccountLoader } = await import('@drift-labs/sdk');
 
-  const bulkAccountLoader = new BulkAccountLoader(connection, 'confirmed', 1000);
   const driftClient = new DriftClient({
     connection,
     wallet,
     programID: driftPublicKey,
-    accountSubscription: { type: 'polling', accountLoader: bulkAccountLoader },
+    accountSubscription: { type: 'websocket', resubTimeoutMs: 10000 },
   });
 
   await driftClient.subscribe();
@@ -34,7 +32,7 @@ export async function getUser(client: DriftClient, wallet: PublicKey) {
   const user = new User({
     driftClient: client,
     userAccountPublicKey: await client.getUserAccountPublicKey(),
-    accountSubscription: { type: 'polling', accountLoader: (client as any).bulkAccountLoader },
+    accountSubscription: { type: 'websocket', resubTimeoutMs: 10000 },
   });
   await user.subscribe();
   return user;
@@ -69,6 +67,9 @@ export async function getMarketPrice(client: DriftClient, marketIndex: number): 
 
 export async function getMarketData(client: DriftClient, marketIndex: number, symbol: string): Promise<MarketData> {
   const perpMarket = client.getPerpMarketAccount(marketIndex);
+  if (!perpMarket) {
+    throw new Error(`Market data not ready`);
+  }
   const oracleData = client.getOracleDataForPerpMarket(marketIndex);
   const [bid, ask] = calculateBidAskPrice(perpMarket.amm, oracleData);
 
@@ -148,7 +149,7 @@ export async function getOpenPositions(client: DriftClient): Promise<PositionInf
   const user = new User({
     driftClient: client,
     userAccountPublicKey: await client.getUserAccountPublicKey(),
-    accountSubscription: { type: 'polling', accountLoader: (client as any).bulkAccountLoader },
+    accountSubscription: { type: 'websocket', resubTimeoutMs: 10000 },
   });
   await user.subscribe();
 

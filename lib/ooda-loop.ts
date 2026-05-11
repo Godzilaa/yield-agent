@@ -3,7 +3,7 @@ import { getMarketData, getPositions, getTotalCollateral, createDriftClient } fr
 import { openPosition, closePosition } from "../skills/drift-yield/scripts/trade.js";
 import { getReflectBalances } from "../skills/reflect-yield/scripts/balance.js";
 import { compoundYield } from "../skills/reflect-yield/scripts/compound.js";
-import { getRiskConfig, getLoopConfig } from "./configs/settings.js";
+import { getRiskConfig, getLoopConfig } from "../configs/settings.js";
 import { RiskConfig, MarketData, PositionInfo, Decision, AgentState, ReflectBalance } from "./types.js";
 import { clamp, formatUsd, formatPct } from "./utils.js";
 
@@ -72,6 +72,7 @@ export class OODALoop {
   async initialize(): Promise<void> {
     console.log(`[${ts()}] [INIT] AutoYield Agent starting...`);
     this.client = await createDriftClient(this.ctx.connection, this.ctx.wallet);
+    await new Promise(r => setTimeout(r, 3000));
     const { PerpMarkets } = await import("@drift-labs/sdk");
     const market = PerpMarkets["mainnet-beta"].find((m) => m.baseAssetSymbol === "SOL");
     this.marketIndex = market?.marketIndex ?? 0;

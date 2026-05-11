@@ -8,10 +8,9 @@ import {
   BASE_PRECISION,
   PRICE_PRECISION,
   QUOTE_PRECISION,
-  BulkAccountLoader,
 } from "@drift-labs/sdk";
 import { BN } from "bn.js";
-import { getRiskConfig } from "../../configs/settings.js";
+import { getRiskConfig } from "../../../configs/settings.js";
 import { createDriftClient } from "./market.js";
 
 const DRIFT_PROGRAM_ID = new PublicKey("ioPLPPRsMRg2sT5kiL5RM4QUQaRd4SkFMhcXEkeJQWp");
@@ -62,7 +61,7 @@ export async function openPosition(params: TradeParams): Promise<TradeResult> {
     const user = new User({
       driftClient: client,
       userAccountPublicKey,
-      accountSubscription: { type: "polling", accountLoader: (client as any).bulkAccountLoader },
+      accountSubscription: { type: "websocket", resubTimeoutMs: 10000 },
     });
     await user.subscribe();
 
@@ -116,7 +115,7 @@ export async function closePosition(
     const user = new User({
       driftClient: client,
       userAccountPublicKey,
-      accountSubscription: { type: "polling", accountLoader: (client as any).bulkAccountLoader },
+      accountSubscription: { type: "websocket", resubTimeoutMs: 10000 },
     });
     await user.subscribe();
 
@@ -169,7 +168,7 @@ export async function reducePosition(
     const user = new User({
       driftClient: client,
       userAccountPublicKey,
-      accountSubscription: { type: "polling", accountLoader: (client as any).bulkAccountLoader },
+      accountSubscription: { type: "websocket", resubTimeoutMs: 10000 },
     });
     await user.subscribe();
 
